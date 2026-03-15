@@ -1,0 +1,16 @@
+---
+# Rocky Linux 서버 그룹 전용 변수
+
+# Rocky Linux 특화 설정
+rocky_version: 9
+package_manager: dnf
+
+# EPEL 저장소 활성화
+enable_epel: true
+
+# 커널 업데이트 설정
+kernel_update_enabled: true
+
+# 자동 업데이트 설정 (dnf-automatic)
+auto_update_enabled: false
+auto_update_type: security  # security, default, all

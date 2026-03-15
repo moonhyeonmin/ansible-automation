@@ -1,0 +1,36 @@
+---
+# 웹서버 설정 플레이북
+# Nginx 웹서버 설치 및 구성
+
+- name: 웹서버 (Nginx) 설정
+  hosts: webservers
+  become: true
+  
+  vars:
+    nginx_port: 80
+    nginx_ssl_port: 443
+    server_name: localhost
+    document_root: /var/www/html
+
+  pre_tasks:
+    - name: 플레이북 시작 알림
+      debug:
+        msg: "웹서버 설정을 시작합니다 - {{ inventory_hostname }}"
+
+  roles:
+    - role: common
+      tags: common
+    - role: webserver
+      tags: webserver
+
+  post_tasks:
+    - name: 웹서버 상태 확인
+      uri:
+        url: "http://{{ ansible_host }}:{{ nginx_port }}"
+        status_code: 200
+      register: result
+      ignore_errors: true
+      
+    - name: 웹서버 상태 출력
+      debug:
+        msg: "웹서버 상태: {{ 'Running' if result.status == 200 else 'Not responding' }}"

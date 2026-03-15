@@ -1,0 +1,54 @@
+# Ansible managed - Nginx 메인 설정 파일
+# 이 파일은 Ansible에 의해 관리됩니다. 직접 수정하지 마세요.
+
+user {{ nginx_user }};
+worker_processes {{ nginx_worker_processes }};
+error_log {{ nginx_error_log }};
+pid {{ nginx_pid_path }};
+
+# Load dynamic modules
+include /usr/share/nginx/modules/*.conf;
+
+events {
+    worker_connections {{ nginx_worker_connections }};
+    use epoll;
+    multi_accept on;
+}
+
+http {
+    # 기본 설정
+    include             /etc/nginx/mime.types;
+    default_type        application/octet-stream;
+
+    # 로그 포맷
+    log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
+                      '$status $body_bytes_sent "$http_referer" '
+                      '"$http_user_agent" "$http_x_forwarded_for"';
+
+    access_log  {{ nginx_access_log }}  main;
+
+    # 성능 최적화
+    sendfile            on;
+    tcp_nopush          on;
+    tcp_nodelay         on;
+    keepalive_timeout   {{ nginx_keepalive_timeout }};
+    types_hash_max_size 4096;
+
+    # 보안 설정
+    server_tokens {{ server_tokens }};
+
+{% if enable_gzip %}
+    # Gzip 압축
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 6;
+    gzip_types text/plain text/css text/xml application/json application/javascript application/rss+xml application/atom+xml image/svg+xml;
+{% endif %}
+
+    # 클라이언트 설정
+    client_max_body_size {{ client_max_body_size }};
+
+    # 가상 호스트 설정 포함
+    include /etc/nginx/conf.d/*.conf;
+}

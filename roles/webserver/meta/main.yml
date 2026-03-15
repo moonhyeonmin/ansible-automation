@@ -1,0 +1,23 @@
+---
+# Webserver role - 메타 정보
+
+galaxy_info:
+  author: Your Name
+  description: Nginx 웹서버 설치 및 구성 역할
+  company: Personal Project
+  license: MIT
+  min_ansible_version: "2.9"
+  
+  platforms:
+    - name: EL
+      versions:
+        - 9
+
+  galaxy_tags:
+    - nginx
+    - webserver
+    - web
+    - http
+
+dependencies:
+  - role: common

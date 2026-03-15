@@ -1,0 +1,117 @@
+---
+# Database role - 메인 태스크 파일
+# MariaDB 데이터베이스 서버 설치 및 구성
+
+- name: MariaDB 패키지 설치
+  dnf:
+    name:
+      - mariadb-server
+      - mariadb
+      - python3-PyMySQL  # Ansible MySQL 모듈용
+    state: present
+  tags:
+    - database
+    - mariadb
+
+- name: MariaDB 서비스 활성화 및 시작
+  systemd:
+    name: mariadb
+    state: started
+    enabled: yes
+  tags:
+    - database
+    - mariadb
+
+- name: MariaDB 설정 파일 배포
+  template:
+    src: my.cnf.j2
+    dest: /etc/my.cnf.d/server.cnf
+    backup: yes
+  notify: mariadb 재시작
+  tags:
+    - database
+    - mariadb
+    - config
+
+- name: MariaDB root 비밀번호 설정
+  mysql_user:
+    name: root
+    host_all: yes
+    password: "{{ mariadb_root_password }}"
+    login_unix_socket: /var/lib/mysql/mysql.sock
+    state: present
+  when: mariadb_root_password is defined
+  tags:
+    - database
+    - mariadb
+    - security
+
+- name: .my.cnf 파일 생성 (root 자동 로그인)
+  template:
+    src: root_my.cnf.j2
+    dest: /root/.my.cnf
+    owner: root
+    group: root
+    mode: '0600'
+  when: mariadb_root_password is defined
+  tags:
+    - database
+    - mariadb
+
+- name: 익명 사용자 제거
+  mysql_user:
+    name: ''
+    host_all: yes
+    state: absent
+    login_unix_socket: /var/lib/mysql/mysql.sock
+  tags:
+    - database
+    - mariadb
+    - security
+
+- name: test 데이터베이스 제거
+  mysql_db:
+    name: test
+    state: absent
+    login_unix_socket: /var/lib/mysql/mysql.sock
+  tags:
+    - database
+    - mariadb
+    - security
+
+- name: 애플리케이션 데이터베이스 생성
+  mysql_db:
+    name: "{{ item.name }}"
+    encoding: "{{ item.encoding | default('utf8mb4') }}"
+    collation: "{{ item.collation | default('utf8mb4_unicode_ci') }}"
+    state: present
+    login_unix_socket: /var/lib/mysql/mysql.sock
+  loop: "{{ mariadb_databases | default([]) }}"
+  tags:
+    - database
+    - mariadb
+
+- name: 데이터베이스 사용자 생성
+  mysql_user:
+    name: "{{ item.name }}"
+    password: "{{ item.password }}"
+    host: "{{ item.host | default('localhost') }}"
+    priv: "{{ item.priv | default(item.name + '.*:ALL') }}"
+    state: present
+    login_unix_socket: /var/lib/mysql/mysql.sock
+  loop: "{{ mariadb_users | default([]) }}"
+  no_log: true
+  tags:
+    - database
+    - mariadb
+
+- name: MySQL 방화벽 포트 오픈
+  firewalld:
+    service: mysql
+    permanent: yes
+    state: enabled
+    immediate: yes
+  when: mariadb_allow_remote | default(false)
+  tags:
+    - database
+    - firewall

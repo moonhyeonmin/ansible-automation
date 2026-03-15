@@ -1,0 +1,17 @@
+---
+# Database role - 핸들러 파일
+
+- name: mariadb 재시작
+  systemd:
+    name: mariadb
+    state: restarted
+
+- name: mariadb 리로드
+  systemd:
+    name: mariadb
+    state: reloaded
+
+- name: mariadb 중지
+  systemd:
+    name: mariadb
+    state: stopped

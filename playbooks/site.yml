@@ -1,0 +1,28 @@
+---
+# 메인 사이트 플레이북
+# 모든 역할을 순차적으로 실행
+
+- name: 모든 서버에 공통 설정 적용
+  hosts: all
+  become: true
+  roles:
+    - common
+  tags:
+    - common
+    - always
+
+- name: 웹 서버 설정
+  hosts: webservers
+  become: true
+  roles:
+    - webserver
+  tags:
+    - webserver
+
+- name: 데이터베이스 서버 설정
+  hosts: dbservers
+  become: true
+  roles:
+    - database
+  tags:
+    - database

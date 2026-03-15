@@ -1,0 +1,13 @@
+---
+# Common role - 내부 변수
+# 역할 내부에서 사용되는 변수 (오버라이드하지 않음)
+
+# Rocky Linux 9 관련 경로
+ssh_config_path: /etc/ssh/sshd_config
+sudoers_path: /etc/sudoers.d
+firewall_zones_path: /etc/firewalld/zones
+
+# 서비스 이름
+service_sshd: sshd
+service_firewalld: firewalld
+service_chronyd: chronyd

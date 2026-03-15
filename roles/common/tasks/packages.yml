@@ -1,0 +1,41 @@
+---
+# 패키지 관리 태스크
+
+- name: EPEL 저장소 설치
+  dnf:
+    name: epel-release
+    state: present
+  when: enable_epel | default(true)
+  tags:
+    - packages
+    - epel
+
+- name: DNF 캐시 업데이트
+  dnf:
+    update_cache: yes
+  tags:
+    - packages
+
+- name: 필수 패키지 설치
+  dnf:
+    name: "{{ common_packages }}"
+    state: present
+  tags:
+    - packages
+
+- name: 개발 도구 그룹 설치 (선택사항)
+  dnf:
+    name: "@Development Tools"
+    state: present
+  when: install_dev_tools | default(false)
+  tags:
+    - packages
+    - dev-tools
+
+- name: 불필요한 패키지 자동 제거
+  dnf:
+    autoremove: yes
+  when: auto_remove_packages | default(false)
+  tags:
+    - packages
+    - cleanup

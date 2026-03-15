@@ -1,0 +1,7 @@
+# Ansible managed - MariaDB root 자동 로그인 설정
+# 이 파일은 Ansible에 의해 관리됩니다.
+
+[client]
+user=root
+password={{ mariadb_root_password }}
+socket={{ mariadb_socket }}

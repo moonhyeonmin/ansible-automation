@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ server_name }} - Ansible Managed Server</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 600px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .info {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .info p {
+            margin: 10px 0;
+            font-size: 0.95rem;
+        }
+        .info span {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            color: #1a1a2e;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-top: 15px;
+        }
+        .footer {
+            margin-top: 30px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 서버 가동 중!</h1>
+        <p>Ansible로 자동 배포된 웹 서버입니다.</p>
+        
+        <div class="info">
+            <p><span>호스트명:</span> {{ inventory_hostname }}</p>
+            <p><span>서버 이름:</span> {{ server_name }}</p>
+            <p><span>문서 루트:</span> {{ document_root }}</p>
+            <p><span>Ansible 관리:</span> ✅ 활성화</p>
+        </div>
+        
+        <span class="badge">Powered by Ansible + Nginx</span>
+        
+        <div class="footer">
+            <p>이 페이지를 수정하려면 Ansible 플레이북을 사용하세요.</p>
+            <p>배포 시간: {{ ansible_date_time.iso8601 | default('N/A') }}</p>
+        </div>
+    </div>
+</body>
+</html>

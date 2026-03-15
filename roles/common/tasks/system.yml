@@ -1,0 +1,89 @@
+---
+# 시스템 설정 태스크
+
+- name: 타임존 설정
+  timezone:
+    name: "{{ system_timezone }}"
+  tags:
+    - system
+    - timezone
+
+- name: 로케일 설정
+  command: localectl set-locale LANG={{ system_locale }}
+  changed_when: false
+  tags:
+    - system
+    - locale
+
+- name: chronyd (NTP) 서비스 활성화
+  systemd:
+    name: chronyd
+    state: started
+    enabled: yes
+  tags:
+    - system
+    - ntp
+
+- name: 호스트명 설정
+  hostname:
+    name: "{{ custom_hostname | default(inventory_hostname) }}"
+  when: set_hostname | default(false)
+  tags:
+    - system
+    - hostname
+
+- name: /etc/hosts 파일 업데이트
+  lineinfile:
+    path: /etc/hosts
+    line: "{{ ansible_host }} {{ inventory_hostname }}"
+    state: present
+  when: update_hosts_file | default(false)
+  tags:
+    - system
+    - hosts
+
+- name: SELinux 상태 설정
+  selinux:
+    state: "{{ selinux_state }}"
+    policy: targeted
+  when: selinux_state is defined
+  tags:
+    - system
+    - selinux
+
+- name: 방화벽 서비스 활성화
+  systemd:
+    name: firewalld
+    state: started
+    enabled: yes
+  when: firewall_enabled | default(true)
+  tags:
+    - system
+    - firewall
+
+- name: 기본 방화벽 서비스 허용
+  firewalld:
+    service: "{{ item }}"
+    permanent: yes
+    state: enabled
+    immediate: yes
+  loop: "{{ firewall_allowed_services }}"
+  when: firewall_enabled | default(true)
+  tags:
+    - system
+    - firewall
+
+- name: 스왑 설정 확인
+  command: swapon --show
+  register: swap_status
+  changed_when: false
+  tags:
+    - system
+    - swap
+
+- name: 스왑 상태 출력
+  debug:
+    msg: "스왑 상태: {{ swap_status.stdout if swap_status.stdout else '스왑 없음' }}"
+  tags:
+    - system
+    - swap

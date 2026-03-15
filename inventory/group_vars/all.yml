@@ -1,0 +1,42 @@
+---
+# 전역 변수 파일
+# 모든 호스트에 적용되는 변수들
+
+# 시스템 설정
+system_timezone: Asia/Seoul
+system_locale: ko_KR.UTF-8
+
+# 패키지 관리
+common_packages:
+  - vim
+  - git
+  - htop
+  - tmux
+  - curl
+  - wget
+  - unzip
+  - tar
+  - net-tools
+  - bind-utils
+
+# SSH 설정
+ssh_port: 22
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+
+# 방화벽 설정
+firewall_enabled: false
+firewall_allowed_services:
+  - ssh
+  - http
+  - https
+
+# SELinux 설정
+selinux_state: disabled
+
+# 사용자 설정
+admin_user: test
+admin_group: test
+
+# 로깅 설정
+log_retention_days: 30

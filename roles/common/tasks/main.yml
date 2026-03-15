@@ -1,0 +1,12 @@
+---
+# Common role - 메인 태스크 파일
+# 모든 서버에 공통으로 적용되는 설정
+
+- name: 태스크 파일 포함
+  include_tasks: "{{ item }}"
+  loop:
+    - packages.yml
+    - users.yml
+    - system.yml
+  tags:
+    - common

@@ -1,0 +1,42 @@
+# Ansible managed - MariaDB 서버 설정
+# 이 파일은 Ansible에 의해 관리됩니다. 직접 수정하지 마세요.
+
+[mysqld]
+# 기본 설정
+datadir={{ mariadb_datadir }}
+socket={{ mariadb_socket }}
+port={{ mariadb_port }}
+user=mysql
+
+# 네트워크 설정
+bind-address={{ mariadb_bind_address }}
+max_connections={{ mariadb_max_connections }}
+
+# 문자셋 설정
+character-set-server={{ mariadb_character_set_server }}
+collation-server={{ mariadb_collation_server }}
+
+# InnoDB 설정
+innodb_buffer_pool_size={{ mariadb_innodb_buffer_pool_size }}
+innodb_log_file_size={{ mariadb_innodb_log_file_size }}
+innodb_file_per_table=1
+innodb_flush_log_at_trx_commit=1
+innodb_flush_method=O_DIRECT
+
+{% if mariadb_slow_query_log %}
+# 슬로우 쿼리 로그
+slow_query_log=1
+slow_query_log_file={{ mariadb_slow_query_log_file }}
+long_query_time={{ mariadb_long_query_time }}
+{% endif %}
+
+# 보안 설정
+symbolic-links=0
+local-infile=0
+
+# 로그 설정
+log-error=/var/log/mariadb/mariadb.log
+
+[mysqld_safe]
+log-error=/var/log/mariadb/mariadb.log
+pid-file=/var/run/mariadb/mariadb.pid

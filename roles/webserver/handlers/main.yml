@@ -1,0 +1,23 @@
+---
+# Webserver role - 핸들러 파일
+
+- name: nginx 재시작
+  systemd:
+    name: nginx
+    state: restarted
+
+- name: nginx 리로드
+  systemd:
+    name: nginx
+    state: reloaded
+
+- name: nginx 중지
+  systemd:
+    name: nginx
+    state: stopped
+
+- name: php-fpm 재시작
+  systemd:
+    name: php-fpm
+    state: restarted
+  when: enable_php | default(false)

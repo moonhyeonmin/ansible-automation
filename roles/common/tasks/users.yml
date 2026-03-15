@@ -1,0 +1,54 @@
+---
+# 사용자 관리 태스크
+
+- name: 관리자 그룹 확인
+  group:
+    name: "{{ admin_group }}"
+    state: present
+  tags:
+    - users
+
+- name: 관리자 사용자 생성
+  user:
+    name: "{{ admin_user }}"
+    groups: "{{ admin_group }}"
+    shell: /bin/bash
+    create_home: yes
+    state: present
+  when: create_admin_user | default(false)
+  tags:
+    - users
+
+- name: 관리자 사용자 sudo 권한 설정
+  copy:
+    dest: "/etc/sudoers.d/{{ admin_user }}"
+    content: "{{ admin_user }} ALL=(ALL) NOPASSWD:ALL"
+    mode: '0440'
+    validate: '/usr/sbin/visudo -cf %s'
+  when: create_admin_user | default(false)
+  tags:
+    - users
+    - sudo
+
+- name: SSH 공개키 등록
+  authorized_key:
+    user: "{{ admin_user }}"
+    key: "{{ lookup('file', admin_ssh_public_key) }}"
+    state: present
+  when: 
+    - create_admin_user | default(false)
+    - admin_ssh_public_key is defined
+  tags:
+    - users
+    - ssh
+
+- name: 추가 사용자 생성
+  user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups | default(omit) }}"
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    create_home: yes
+    state: present
+  loop: "{{ additional_users | default([]) }}"
+  tags:
+    - users

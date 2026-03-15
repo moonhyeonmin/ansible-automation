@@ -1,0 +1,57 @@
+# Ansible 관련 무시 파일
+
+# 로그 파일
+logs/*.log
+*.log
+
+# Facts 캐시
+facts_cache/*.json
+facts_cache/*
+
+# 재시도 파일
+*.retry
+
+# 임시 파일
+*.tmp
+*.temp
+.*.swp
+*~
+
+# 비밀 파일 (Vault로 암호화하지 않은 경우)
+**/secrets.yml
+**/vault.yml
+**/*_vault.yml
+.vault_pass
+.vault_password
+
+# SSH 키
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.eggs/
+venv/
+.venv/
+
+# IDE 및 에디터
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+
+# 테스트 관련
+.molecule/
+.cache/
+.tox/
+
+# 기타
+*.bak
+*.backup

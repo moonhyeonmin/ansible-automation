@@ -1,0 +1,125 @@
+---
+# 보안 하드닝 플레이북
+# 시스템 보안 강화 설정
+
+- name: 시스템 보안 하드닝
+  hosts: all
+  become: true
+  
+  vars:
+    # SSH 보안 설정
+    ssh_permit_root_login: "prohibit-password"
+    ssh_password_auth: "no"
+    ssh_max_auth_tries: 3
+    
+    # 방화벽 허용 서비스
+    allowed_services:
+      - ssh
+      - http
+      - https
+    
+    # fail2ban 설정
+    fail2ban_enabled: true
+    fail2ban_bantime: 3600
+    fail2ban_maxretry: 5
+
+  tasks:
+    # SSH 보안 강화
+    - name: SSH 설정 강화
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
+        state: present
+        backup: yes
+      loop:
+        - { regexp: '^#?PermitRootLogin', line: 'PermitRootLogin {{ ssh_permit_root_login }}' }
+        - { regexp: '^#?PasswordAuthentication', line: 'PasswordAuthentication {{ ssh_password_auth }}' }
+        - { regexp: '^#?MaxAuthTries', line: 'MaxAuthTries {{ ssh_max_auth_tries }}' }
+        - { regexp: '^#?X11Forwarding', line: 'X11Forwarding no' }
+        - { regexp: '^#?AllowAgentForwarding', line: 'AllowAgentForwarding no' }
+      notify: SSH 재시작
+      tags: ssh
+
+    # 방화벽 설정
+    - name: firewalld 서비스 활성화
+      systemd:
+        name: firewalld
+        state: started
+        enabled: yes
+      tags: firewall
+
+    - name: 허용된 서비스 방화벽 등록
+      firewalld:
+        service: "{{ item }}"
+        permanent: yes
+        state: enabled
+        immediate: yes
+      loop: "{{ allowed_services }}"
+      tags: firewall
+
+    # fail2ban 설치 및 설정
+    - name: EPEL 저장소 설치
+      dnf:
+        name: epel-release
+        state: present
+      when: fail2ban_enabled
+      tags: fail2ban
+
+    - name: fail2ban 설치
+      dnf:
+        name: fail2ban
+        state: present
+      when: fail2ban_enabled
+      tags: fail2ban
+
+    - name: fail2ban 로컬 설정 파일 생성
+      copy:
+        dest: /etc/fail2ban/jail.local
+        content: |
+          [DEFAULT]
+          bantime = {{ fail2ban_bantime }}
+          maxretry = {{ fail2ban_maxretry }}
+          
+          [sshd]
+          enabled = true
+          port = ssh
+          filter = sshd
+          logpath = /var/log/secure
+          maxretry = {{ fail2ban_maxretry }}
+          bantime = {{ fail2ban_bantime }}
+        mode: '0644'
+      when: fail2ban_enabled
+      notify: fail2ban 재시작
+      tags: fail2ban
+
+    - name: fail2ban 서비스 활성화
+      systemd:
+        name: fail2ban
+        state: started
+        enabled: yes
+      when: fail2ban_enabled
+      tags: fail2ban
+
+    # SELinux 상태 확인
+    - name: SELinux 상태 확인
+      command: getenforce
+      register: selinux_status
+      changed_when: false
+      tags: selinux
+
+    - name: SELinux 상태 출력
+      debug:
+        msg: "현재 SELinux 상태: {{ selinux_status.stdout }}"
+      tags: selinux
+
+  handlers:
+    - name: SSH 재시작
+      systemd:
+        name: sshd
+        state: restarted
+
+    - name: fail2ban 재시작
+      systemd:
+        name: fail2ban
+        state: restarted

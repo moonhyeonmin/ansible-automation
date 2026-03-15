@@ -1,0 +1,26 @@
+---
+# Common role - 핸들러 파일
+
+- name: sshd 재시작
+  systemd:
+    name: sshd
+    state: restarted
+
+- name: firewalld 재시작
+  systemd:
+    name: firewalld
+    state: restarted
+
+- name: chronyd 재시작
+  systemd:
+    name: chronyd
+    state: restarted
+
+- name: 네트워크 재시작
+  systemd:
+    name: NetworkManager
+    state: restarted
+
+- name: 시스템 데몬 리로드
+  systemd:
+    daemon_reload: yes

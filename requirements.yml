@@ -1,0 +1,24 @@
+---
+# Ansible Galaxy 역할/컬렉션 의존성
+# 설치: ansible-galaxy install -r requirements.yml
+
+collections:
+  # Ansible 커뮤니티 컬렉션
+  - name: community.general
+    version: ">=7.0.0"
+  
+  # POSIX 시스템 관리
+  - name: ansible.posix
+    version: ">=1.5.0"
+  
+  # MySQL/MariaDB 관리
+  - name: community.mysql
+    version: ">=3.5.0"
+
+# 추가 역할 (필요시 주석 해제)
+# roles:
+#   - name: geerlingguy.docker
+#     version: "6.1.0"
+#   
+#   - name: geerlingguy.nginx
+#     version: "3.1.0"

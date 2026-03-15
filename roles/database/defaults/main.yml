@@ -1,0 +1,41 @@
+---
+# Database role - 기본 변수값
+
+# MariaDB 기본 설정
+mariadb_bind_address: "127.0.0.1"
+mariadb_port: 3306
+mariadb_datadir: /var/lib/mysql
+mariadb_socket: /var/lib/mysql/mysql.sock
+
+# 원격 접속 허용 여부
+mariadb_allow_remote: false
+
+# 성능 설정
+mariadb_max_connections: 100
+mariadb_innodb_buffer_pool_size: 256M
+mariadb_innodb_log_file_size: 64M
+
+# 문자셋 설정
+mariadb_character_set_server: utf8mb4
+mariadb_collation_server: utf8mb4_unicode_ci
+
+# 로그 설정
+mariadb_slow_query_log: true
+mariadb_slow_query_log_file: /var/log/mariadb/slow.log
+mariadb_long_query_time: 2
+
+# 데이터베이스 및 사용자 (예시)
+# mariadb_root_password: "your_secure_password"
+
+mariadb_databases: []
+# mariadb_databases:
+#   - name: myapp
+#     encoding: utf8mb4
+#     collation: utf8mb4_unicode_ci
+
+mariadb_users: []
+# mariadb_users:
+#   - name: myapp_user
+#     password: "user_password"
+#     host: localhost
+#     priv: "myapp.*:ALL"
